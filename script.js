@@ -2,7 +2,7 @@ let scene, camera, renderer, bars, analyser, dataArray, audio, audioContext;
 
 // Audio setup
 function setupAudio() {
-  audio = new Audio('BarerleyThere.mp3'); // Ensure file is in project folder
+  audio = new Audio('Activate.mp3'); // Ensure file is in project folder
   audio.crossOrigin = 'anonymous'; // For CORS if track is external
   audioContext = new AudioContext();
   const source = audioContext.createMediaElementSource(audio);
@@ -28,7 +28,7 @@ function init() {
   camera = new THREE.OrthographicCamera(-zoom * aspect, zoom * aspect, zoom, -zoom, 0.1, 1000);
 
   // Isometric position: 45° yaw, ~35° pitch
-  const distance = 100;
+  const distance = 130;
   camera.position.set(distance * Math.sin(Math.PI / 8), distance * Math.sin(Math.PI / -8), distance * Math.cos(Math.PI / 4));
   camera.lookAt(0, 0, 0);
 
@@ -66,9 +66,9 @@ function animate() {
   analyser.getByteFrequencyData(dataArray);
   bars.forEach((bar, i) => {
     const freqIndex = (i % (dataArray.length - 8)) + 8; // Skip first 8 bins
-    const freq = dataArray[freqIndex] / 130; // Livelier scaling
-    bar.scale.z = 1 + freq * 20; // Taller, dynamic heights
-    bar.position.z = bar.scale.z / 2; // Keep base grounded
+    const freq = dataArray[freqIndex] / 140; // Livelier scaling
+    bar.scale.z = 1 + freq * 33; // Taller, dynamic heights
+    bar.position.z = bar.scale.z / 33; // Keep base grounded
     bar.material.color.setHSL((freq * 0.3 + 0.5) % 1, 0.7, 0.5); // Neon cyan/pink/purple
   });
   renderer.render(scene, camera);

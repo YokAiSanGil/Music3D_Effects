@@ -7,14 +7,14 @@ canvas { display: block; }
   transform: translate(-50%, -50%);
   padding: 15px 30px;
   font-size: 18px;
-  background: #ff69b4;
+  background: #69e1ff;
   color: #fff;
   border: none;
   cursor: pointer;
   border-radius: 5px;
   z-index: 10;
 }
-#startButton:hover { background: #ff1493; }
+#startButton:hover { background: #fd69b8; }
 #errorMessage {
   position: absolute;
   top: 10px;
