@@ -2,13 +2,14 @@ let scene, camera, renderer, bars, analyser, dataArray, audio, audioContext;
 
 // Audio setup
 function setupAudio() {
-  audio = new Audio('Activate.mp3'); // Ensure file is in project folder
+  audio = new Audio('Barely There .mp3'); // Ensure file is in project folder
   audio.crossOrigin = 'anonymous'; // For CORS if track is external
   audioContext = new AudioContext();
   const source = audioContext.createMediaElementSource(audio);
   analyser = audioContext.createAnalyser();
-  analyser.fftSize = 256;
-  dataArray = new Uint8Array(analyser.frequencyBinCount);
+  analyser.fftSize = 512; // Finer resolution to spread frequencies
+  analyser.smoothingTimeConstant = 0.85; // Smooth over time to tame vocal spikes
+  dataArray = new Float32Array(analyser.frequencyBinCount);
   source.connect(analyser);
   analyser.connect(audioContext.destination);
 
@@ -63,11 +64,23 @@ function init() {
 // Animation loop
 function animate() {
   requestAnimationFrame(animate);
-  analyser.getByteFrequencyData(dataArray);
+  analyser.getFloatFrequencyData(dataArray);
   bars.forEach((bar, i) => {
-    const freqIndex = (i % (dataArray.length - 8)) + 8; // Skip first 8 bins
-    const freq = dataArray[freqIndex] / 140; // Livelier scaling
-    bar.scale.z = 1 + freq * 33; // Taller, dynamic heights
+    const skip = 12;
+    const range = dataArray.length - 8;
+    const freqIndex = (i % range) + skip; // Original mapping: highs left, bass right
+    // Average 3 bins to smooth and reduce vocal spill
+    let freqSum = 0;
+    const avgCount = 3;
+    for (let j = -1; j <= 1; j++) {
+      let idx = freqIndex + j;
+      if (idx < 0) idx = 0;
+      if (idx >= dataArray.length) idx = dataArray.length - 1;
+      freqSum += dataArray[idx];
+    }
+    const rawFreq = freqSum / avgCount;
+    const freq = Math.max(0, (rawFreq + 100) / 40); // Normalize to match original range (~0-1.82)
+    bar.scale.z = 1 + freq * 33; // Linear scaling for tall growth like original
     bar.position.z = bar.scale.z / 33; // Keep base grounded
     bar.material.color.setHSL((freq * 0.3 + 0.5) % 1, 0.7, 0.5); // Neon cyan/pink/purple
   });
